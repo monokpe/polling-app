@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "./contexts/AuthContext";
+import Header from "@/components/Header";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,27 +29,12 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <div className="min-h-screen flex flex-col">
-          <header className="border-b border-black/[.08] dark:border-white/[.145] bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <nav className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3">
-              <a href="/" className="font-semibold tracking-tight">
-                Polling App
-              </a>
-              <div className="flex items-center gap-3 text-sm">
-                <a href="/polls" className="hover:underline">
-                  Polls
-                </a>
-                <a href="/polls/new" className="hover:underline">
-                  New Poll
-                </a>
-                <a href="/sign-in" className="hover:underline">
-                  Sign in
-                </a>
-              </div>
-            </nav>
-          </header>
-          <main className="flex-1">{children}</main>
-        </div>
+        <AuthProvider>
+          <div className="min-h-screen flex flex-col">
+            <Header />
+            <main className="flex-1">{children}</main>
+          </div>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -1,11 +1,34 @@
+'use client'
+
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { supabase } from "@/lib/supabase";
+import { useEffect, useState } from "react";
+
+type Poll = {
+  id: string;
+  question: string;
+};
 
 export default function PollsPage() {
-  const samplePolls = [
-    { id: "1", question: "What's your favorite programming language?" },
-    { id: "2", question: "Tabs or spaces?" },
-  ];
+  const [polls, setPolls] = useState<Poll[]>([]);
+
+  useEffect(() => {
+    const fetchPolls = async () => {
+      const { data, error } = await supabase
+        .from("polls")
+        .select("id, question")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Error fetching polls:", error);
+        return;
+      }
+      setPolls(data);
+    };
+
+    fetchPolls();
+  }, []);
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
@@ -16,17 +39,12 @@ export default function PollsPage() {
         </Link>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-        {samplePolls.map((poll) => (
+        {polls.map((poll) => (
           <Link key={poll.id} href={`/polls/${poll.id}`}>
             <Card className="h-full">
               <CardHeader>
                 <CardTitle>{poll.question}</CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-sm text-foreground/70">
-                  2 options • 12 votes
-                </p>
-              </CardContent>
             </Card>
           </Link>
         ))}
