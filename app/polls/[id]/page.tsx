@@ -148,8 +148,8 @@ export default function PollDetailPage({ params }: PageProps) {
               ) : (
                 <div
                   className={`flex items-center gap-3 p-3 rounded-md cursor-pointer transition-colors ${
-                    selectedOption === option.id 
-                      ? "bg-foreground/10 text-foreground border border-foreground/20" 
+                    selectedOption === option.id
+                      ? "bg-foreground/10 text-foreground border border-foreground/20"
                       : "hover:bg-foreground/5 text-foreground/80 hover:text-foreground"
                   }`}
                   onClick={() => setSelectedOption(option.id)}
