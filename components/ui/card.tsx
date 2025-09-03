@@ -56,3 +56,4 @@ export function CardContent({
     <div className={["p-4", className].filter(Boolean).join(" ")} {...props} />
   );
 }
+

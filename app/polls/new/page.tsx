@@ -51,34 +51,43 @@ export default function NewPollPage() {
       return;
     }
 
-    // Insert the poll
-    const { data: poll, error: pollError } = await supabase
-      .from("polls")
-      .insert({ question, created_by: user.id })
-      .select()
-      .single();
+    try {
+      // Insert the poll
+      const { data: poll, error: pollError } = await supabase
+        .from("polls")
+        .insert({ question, created_by: user.id })
+        .select()
+        .single();
 
-    if (pollError) {
-      console.error("Error creating poll:", pollError);
-      return;
+      if (pollError) {
+        console.error("Error creating poll:", pollError);
+        alert("Failed to create poll. Please try again.");
+        return;
+      }
+
+      // Insert the options
+      const optionInserts = options.map((option_text) => ({
+        poll_id: poll.id,
+        option_text,
+      }));
+
+      const { error: optionsError } = await supabase
+        .from("poll_options")
+        .insert(optionInserts);
+
+      if (optionsError) {
+        console.error("Error creating options:", optionsError);
+        alert("Failed to create poll options. Please try again.");
+        return;
+      }
+
+      // Show success message and redirect to polls list
+      alert("Poll created successfully!");
+      router.push("/polls");
+    } catch (error) {
+      console.error("Unexpected error:", error);
+      alert("An unexpected error occurred. Please try again.");
     }
-
-    // Insert the options
-    const optionInserts = options.map((option_text) => ({
-      poll_id: poll.id,
-      option_text,
-    }));
-
-    const { error: optionsError } = await supabase
-      .from("poll_options")
-      .insert(optionInserts);
-
-    if (optionsError) {
-      console.error("Error creating options:", optionsError);
-      return;
-    }
-
-    router.push(`/polls/${poll.id}`);
   };
 
   return (
